@@ -142,6 +142,9 @@ export default async function AdminPage({
         <>
           {/* Main administrative actions */}
           <ButtonLink href="/admin/faculty/add">+ Add Faculty</ButtonLink>
+          <ButtonLink href="/admin/faculty/import" variant="secondary">
+            Import Faculty PDF
+          </ButtonLink>
           <ButtonLink href="/admin/allocations/add" variant="secondary">
             Assign Office
           </ButtonLink>
