@@ -14,6 +14,8 @@
  * Historical allocations remain in the database after deallocation.
  */
 
+import { DownloadButton } from "@/components/DownloadButton";
+import { UploadIcon } from "@/components/icons";
 import { db } from "@/prisma/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { redirect } from "next/navigation";
@@ -26,7 +28,6 @@ import {
   Card,
   EmptyState,
   inputClass,
-  outlineButtonClass,
   SectionHeading,
   selectClass,
   StatCard,
@@ -142,6 +143,7 @@ export default async function AdminPage({
           {/* Main administrative actions */}
           <ButtonLink href="/admin/faculty/add">+ Add Faculty</ButtonLink>
           <ButtonLink href="/admin/documents" variant="secondary">
+            <UploadIcon />
             Upload Document (PDF)
           </ButtonLink>
           <ButtonLink href="/admin/allocations/add" variant="secondary">
@@ -201,22 +203,18 @@ export default async function AdminPage({
         </div>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/admin/proposals">Open proposals</ButtonLink>
-          <a href="/admin/proposals/export" className={outlineButtonClass}>
-            Download proposal spreadsheet
-          </a>
+          <DownloadButton href="/admin/proposals/export" label="Download proposal spreadsheet" />
         </div>
       </Card>
 
       {/* Data tools */}
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href="/admin/import" variant="outline">
+          <UploadIcon />
           Import Spreadsheet
         </ButtonLink>
 
-        {/* A plain <a> (not Link) so the browser downloads the file. */}
-        <a href="/admin/export" className={outlineButtonClass}>
-          Export Spreadsheet (offices)
-        </a>
+        <DownloadButton href="/admin/export" label="Download Spreadsheet (offices)" />
 
         <ButtonLink href="/admin/history" variant="outline">
           History
