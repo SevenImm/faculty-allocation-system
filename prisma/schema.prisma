@@ -263,3 +263,70 @@ model ActivationCode {
     facultyId       Int          @unique
     faculty         Faculty      @relation(fields: [facultyId], references: [id], onDelete: Cascade)
 }
+
+
+// A campus building that can hold offices (AIC, LBV, PLG...).
+//
+// Offices store the building code as text (Office.building), so a building
+// is matched by `code`. Administrators add new buildings on /admin/buildings.
+model Building {
+    id              Int          @id @default(autoincrement())
+    code            String       @unique   // e.g. "PLG"
+    name            String                 // e.g. "Anthony J. and Georgia A. Pellegrino Hall"
+    notes           String?
+    createdAt       DateTime     @default(now())
+}
+
+
+// Simple on/off switches and values that administrators can change from
+// /admin/settings, e.g. "facultyPortalEnabled" = "true".
+model AppSetting {
+    key             String       @id
+    value           String
+    updatedAt       DateTime     @default(now())
+}
+
+
+// The three sections of the COAS "Approved Faculty Office Spaces" sheet.
+enum ProposalSection {
+    NEW_HIRE              // New Faculty Hires
+    PROMOTION_TRANSFER    // Proposed Offices for Existing Faculty (Promotions / Transfers)
+    ONGOING_SEARCH        // Proposed Offices for Ongoing Faculty Searches
+}
+
+enum ProposalStatus {
+    PENDING               // waiting for the Dean
+    APPROVED              // the Dean approved it (yellow row in the spreadsheet)
+}
+
+
+// One row of the proposal spreadsheet that goes to the Dean.
+//
+// The text columns are saved exactly as they should appear in the
+// spreadsheet, so the administrator can write things like "In Progress"
+// or "Vacant / Unknown Previous Occ". facultyId and officeId are optional
+// links used to fill the row in and to apply the change once approved.
+model ProposalItem {
+    id                  Int              @id @default(autoincrement())
+    section             ProposalSection
+    status              ProposalStatus   @default(PENDING)
+
+    department          String           // e.g. "DSS", "HUM", "SOEN"
+    title               String           // e.g. "Assistant Professor of Sociology"
+    occupantName        String           // "Last, First" or "In Progress"
+    tenureTrack         String           // "Tenure Track", "Non-Tenure Track", "Tenured", "Staff"
+    proposedOffice      String           // e.g. "AIC 319"
+    officeType          String           // "Window", "No Window", "Cubicle"
+    previousOccupant    String           // "Last, First" or "Vacant / Unknown Previous Occ"
+    occupancyStatus     String           // the "Status" column, e.g. "Currently Empty"
+    otherNotes          String?
+
+    facultyId           Int?
+    officeId            Int?
+
+    createdAt           DateTime         @default(now())
+    createdBy           String?
+    approvedAt          DateTime?
+    approvedBy          String?
+    appliedAt           DateTime?        // when the office change was made in the system
+}

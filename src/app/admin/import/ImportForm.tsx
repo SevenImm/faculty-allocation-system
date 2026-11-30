@@ -4,7 +4,9 @@
  * Upload form for the master spreadsheet.
  *
  * Step 1: choose the file and press "Preview" -> shows what would be added.
- * Step 2: press "Import" -> saves only the missing records.
+ * Step 2: press "Import" -> adds the missing records and updates changed
+ *         ones. Faculty who are not in the file are only removed if the
+ *         administrator checks the box that lists them.
  *
  * This runs in the browser so the selected file stays selected between
  * the preview and the import.
@@ -28,7 +30,13 @@ export default function ImportForm() {
 
   const report = result?.ok ? result.report : null;
   const nothingToAdd =
-    report && report.toAdd.offices + report.toAdd.faculty + report.toAdd.allocations === 0;
+    report &&
+    report.toAdd.offices +
+      report.toAdd.faculty +
+      report.toAdd.allocations +
+      report.toUpdate.length +
+      report.toRemove.length ===
+      0;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -48,6 +56,19 @@ export default function ImportForm() {
               onChange={() => setResult(null)}
             />
           </label>
+
+          {report && !report.applied && report.toRemove.length > 0 && (
+            <label className="mt-6 flex items-start gap-3 rounded-xl bg-maroon-50 p-4 text-sm/6 text-gray-800 ring-1 ring-maroon/15">
+              <input type="checkbox" name="removeMissing" className="mt-1 size-4 accent-maroon" />
+              <span>
+                <span className="font-medium text-maroon">
+                  Also remove the {report.toRemove.length} faculty member{report.toRemove.length === 1 ? "" : "s"} who
+                  {report.toRemove.length === 1 ? " is" : " are"} not in this file.
+                </span>{" "}
+                They are listed below. Leave this unchecked to only add and update.
+              </span>
+            </label>
+          )}
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
             <Button
@@ -106,9 +127,57 @@ export default function ImportForm() {
             </div>
           </dl>
 
+          {report.toUpdate.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-sm/6 font-medium text-gray-950">
+                {report.applied ? "Updated" : "Will update"} ({report.toUpdate.length})
+              </h3>
+              <p className="text-xs/5 text-gray-500">
+                Existing offices and faculty whose details changed in the file. “Office notes” is the spreadsheet’s
+                Other Notes column; it belongs to the office, not to the faculty member.
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-6 text-sm/6 text-gray-700 marker:text-gold">
+                {report.toUpdate.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {report.toRemove.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-sm/6 font-medium text-maroon">
+                {report.removed ? "Removed" : "In the system but not in the file"} ({report.toRemove.length})
+              </h3>
+              <p className="text-xs/5 text-gray-500">
+                {report.removed
+                  ? "These faculty members and their office assignments were deleted."
+                  : "Removed only if you check the box above before importing."}
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-6 text-sm/6 text-gray-700 marker:text-maroon">
+                {report.toRemove.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {report.notChanged.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-sm/6 font-medium text-gray-950">
+                Different in the file, not changed ({report.notChanged.length})
+              </h3>
+              <ul className="mt-2 list-disc space-y-1 pl-6 text-sm/6 text-gray-700 marker:text-gray-400">
+                {report.notChanged.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {nothingToAdd && !report.applied && (
             <p className="mt-4 text-sm/6 text-gray-600">
-              Everything in this file is already in the system.
+              Everything in this file already matches the system.
             </p>
           )}
 

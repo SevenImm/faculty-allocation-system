@@ -10,6 +10,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/dal";
 import { logout } from "@/lib/auth/actions";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 import {
   Badge,
   Container,
@@ -25,22 +26,43 @@ import {
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
 
-const adminLinks = [
+type NavLink = { href: string; label: string };
+
+// Main admin links, always in the navbar.
+const adminLinks: NavLink[] = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/proposals", label: "Proposals" },
+  { href: "/admin/recommendations", label: "Recommend" },
   { href: "/admin/offices", label: "Offices" },
   { href: "/admin/allocations", label: "Allocations" },
-  { href: "/admin/requests", label: "Requests" },
-  { href: "/admin/history", label: "History" },
-  { href: "/admin/accounts", label: "Accounts" },
-  { href: "/faculty", label: "Faculty Portal" },
 ];
 
-const facultyLinks = [{ href: "/faculty", label: "My Office" }];
+// Less frequent admin pages, under "More".
+function adminMoreLinks(facultyPortal: boolean): NavLink[] {
+  return [
+    { href: "/admin/documents", label: "Upload Document (PDF)" },
+    { href: "/admin/buildings", label: "Buildings" },
+    { href: "/admin/import", label: "Import Spreadsheet" },
+    { href: "/admin/history", label: "History" },
+    ...(facultyPortal
+      ? [
+          { href: "/admin/requests", label: "Faculty Requests" },
+          { href: "/admin/accounts", label: "Faculty Accounts" },
+          { href: "/faculty", label: "Faculty Portal" },
+        ]
+      : []),
+    { href: "/admin/users", label: "Admin Users" },
+    { href: "/admin/settings", label: "Settings" },
+  ];
+}
+
+const facultyLinks: NavLink[] = [{ href: "/faculty", label: "My Office" }];
 
 /** Which links a visitor may see. Anonymous visitors see none. */
-export function linksFor(user: CurrentUser | null) {
-  if (!user) return [];
-  return user.role === "ADMIN" ? adminLinks : facultyLinks;
+export async function linksFor(user: CurrentUser | null) {
+  if (!user) return { main: [] as NavLink[], more: [] as NavLink[] };
+  if (user.role !== "ADMIN") return { main: facultyLinks, more: [] as NavLink[] };
+  return { main: adminLinks, more: adminMoreLinks(await isFacultyPortalEnabled()) };
 }
 
 function AccountControls({ user }: { user: CurrentUser | null }) {
@@ -81,7 +103,7 @@ function AccountControls({ user }: { user: CurrentUser | null }) {
 
 export async function Navbar() {
   const user = await getCurrentUser();
-  const links = linksFor(user);
+  const { main: links, more } = await linksFor(user);
 
   return (
     <header className="pt-10 sm:pt-12">
@@ -104,6 +126,29 @@ export async function Navbar() {
               </Link>
             </PlusGridItem>
           ))}
+          {more.length > 0 && (
+            <PlusGridItem className="relative flex">
+              <details className="group relative flex">
+                <summary className="flex cursor-pointer list-none items-center gap-1 px-3 py-3 text-base font-medium whitespace-nowrap text-gray-950 hover:bg-black/2.5 xl:px-4 [&::-webkit-details-marker]:hidden">
+                  More
+                  <svg viewBox="0 0 16 16" fill="currentColor" className="size-4 transition group-open:rotate-180">
+                    <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
+                </summary>
+                <div className="absolute top-full right-0 z-30 mt-1 flex w-60 flex-col gap-0.5 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5">
+                  {more.map(({ href, label }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="rounded-lg px-3 py-2 text-sm/6 font-medium text-gray-950 hover:bg-gray-50"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            </PlusGridItem>
+          )}
           <PlusGridItem className="relative flex">
             <AccountControls user={user} />
           </PlusGridItem>
@@ -123,8 +168,8 @@ export async function Navbar() {
               />
             </svg>
           </summary>
-          <div className="absolute right-0 z-20 mt-2 flex w-64 flex-col gap-1 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5">
-            {links.map(({ href, label }) => (
+          <div className="absolute right-0 z-20 mt-2 flex max-h-[75vh] w-64 flex-col gap-1 overflow-y-auto rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5">
+            {[...links, ...more].map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}

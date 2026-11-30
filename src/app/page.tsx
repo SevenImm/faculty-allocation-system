@@ -2,6 +2,7 @@ import PortalLink from "@/components/PortalLink";
 import { Card, Container, Footer, Gradient, Subheading } from "@/components/ui";
 import { Navbar } from "@/components/layout";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 
 const features = [
   {
@@ -20,6 +21,7 @@ const features = [
 
 export default async function Home() {
   const user = await getCurrentUser();
+  const portal = await isFacultyPortalEnabled();
 
   return (
     <div className="flex min-h-dvh flex-col overflow-hidden">
@@ -31,7 +33,7 @@ export default async function Home() {
           <Navbar />
           <div className="pt-16 pb-24 sm:pt-24 sm:pb-32 md:pt-32 md:pb-40">
             <p className="inline-flex items-center rounded-full bg-maroon/85 px-3 py-0.5 text-sm/6 font-medium text-gold-100">
-              Team 1
+              College of Arts &amp; Sciences
             </p>
             <h1 className="mt-6 text-6xl/[0.9] font-medium tracking-tight text-balance text-gray-950 sm:text-8xl/[0.85]">
               Faculty Allocation System
@@ -45,9 +47,11 @@ export default async function Home() {
               {user?.role === "ADMIN" && (
                 <>
                   <PortalLink href="/admin">Admin Dashboard</PortalLink>
-                  <PortalLink href="/faculty" variant="secondary">
-                    Faculty Portal
-                  </PortalLink>
+                  {portal && (
+                    <PortalLink href="/faculty" variant="secondary">
+                      Faculty Portal
+                    </PortalLink>
+                  )}
                 </>
               )}
               {user?.role === "FACULTY" && <PortalLink href="/faculty">My Office</PortalLink>}

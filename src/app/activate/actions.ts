@@ -11,6 +11,7 @@ import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { isExpired, normalizeCode } from "@/lib/activation";
 import { logChange } from "@/lib/history";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 
 export type ActivateState = { error?: string; code?: string; email?: string } | undefined;
 
@@ -18,6 +19,8 @@ export async function activateAccount(
   _prev: ActivateState,
   formData: FormData
 ): Promise<ActivateState> {
+  if (!(await isFacultyPortalEnabled())) return { error: "Faculty accounts are not open yet." };
+
   const typedCode = String(formData.get("code") ?? "").trim();
   const code = normalizeCode(typedCode);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();

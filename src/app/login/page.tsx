@@ -12,6 +12,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import { db } from "@/prisma/db";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -32,6 +33,7 @@ export default async function LoginPage({
 
   const { next } = await searchParams;
   const firstRun = (await db.orm.public.User.first()) === null;
+  const portal = await isFacultyPortalEnabled();
 
   if (firstRun) {
     return (
@@ -58,12 +60,14 @@ export default async function LoginPage({
         description="Administrators manage the whole system; faculty members see their own office."
       >
         <LoginForm next={next} />
-        <p className="mt-6 text-center text-sm/6 text-gray-600">
-          Faculty member using the portal for the first time?{" "}
-          <Link href="/activate" className="font-medium text-maroon hover:underline">
-            Activate your account
-          </Link>
-        </p>
+        {portal && (
+          <p className="mt-6 text-center text-sm/6 text-gray-600">
+            Faculty member using the portal for the first time?{" "}
+            <Link href="/activate" className="font-medium text-maroon hover:underline">
+              Activate your account
+            </Link>
+          </p>
+        )}
       </FormCard>
     </PageShell>
   );

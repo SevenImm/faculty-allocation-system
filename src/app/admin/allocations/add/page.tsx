@@ -12,16 +12,10 @@
  * - Multiple active offices to one faculty member.
  * - One occupied office to multiple faculty members.
  *
- * Future work:
- * The recommendation system will rank the available offices using
- * faculty rank/tenure, department building, window preference,
- * and OFFICE vs. CUBICLE.
+ * For ranked suggestions (rank, windows, building) use the
+ * Recommendations page (/admin/recommendations).
  */
 
-import {
-  getFacultyPriority,
-  getRecommendedOffices,
-} from "@/lib/officeRecommendations";
 import { db } from "@/prisma/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { redirect } from "next/navigation";
@@ -29,6 +23,7 @@ import { logChange } from "@/lib/history";
 import {
   Button,
   ButtonLink,
+  Card,
   Field,
   FormCard,
   selectClass,
@@ -50,7 +45,6 @@ export default async function AddAllocationPage({
   const faculty = await db.orm.public.Faculty.all();
   const offices = await db.orm.public.Office.all();
   const allocations = await db.orm.public.Allocation.all();
-  const departments = await db.orm.public.Department.all();
 
   // An Allocation remains active until endedAt receives a timestamp.
   const activeAllocations = allocations.filter(
@@ -71,17 +65,6 @@ export default async function AddAllocationPage({
     (member) => member.id === selectedFacultyId
   );
 
-  // Find that faculty member's department.
-  const selectedDepartment = departments.find(
-    (department) => department.id === selectedFaculty?.departmentId
-  );
-
-  // Calculate the selected faculty member's priority.
-  const selectedPriority = selectedFaculty
-    ? getFacultyPriority(selectedFaculty)
-    : null;
-
-
   // How many people are currently in each office.
   const occupants = (officeId: number) =>
     activeAllocations.filter((allocation) => allocation.officeId === officeId).length;
@@ -94,24 +77,6 @@ export default async function AddAllocationPage({
     (office) => office.status === "AVAILABLE" && occupants(office.id) < office.capacity
   );
   
-  // Offices that can potentially be recommended.
-  
-  // Match available offices to the selected faculty member's department.
-  const recommendedOffices = selectedDepartment
-    ? getRecommendedOffices(
-        selectedDepartment.name,
-        offices,
-        allocations
-      )
-    : [];
-
-  const potentialOffices = recommendedOffices.map((office) => ({
-    ...office,
-    remainingCapacity: office.capacity - occupants(office.id),
-  }));
-
-
-
   async function assignOffice(formData: FormData) {
     "use server";
     await requireAdmin();
@@ -153,96 +118,20 @@ export default async function AddAllocationPage({
       title="Assign Office"
       description="Connect a faculty member with an office that still has room."
     >
-      {/* Select faculty for recommendations */}
-      <form method="get" className="mb-6 flex flex-wrap gap-3">
-        <select
-          name="facultyId"
-          defaultValue={selectedFaculty?.id ?? ""}
-          className={selectClass}
-          required
+      <Card className="mb-6 flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-base/7 font-medium text-gray-950">Not sure which office?</h2>
+          <p className="text-sm/6 text-gray-600">
+            See the best available offices for a faculty member, scored by rank, windows and building.
+          </p>
+        </div>
+        <ButtonLink
+          href={selectedFaculty ? `/admin/recommendations?facultyId=${selectedFaculty.id}` : "/admin/recommendations"}
+          variant="secondary"
         >
-          <option value="" disabled>
-            Select faculty for recommendations
-          </option>
-
-          {availableFaculty.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.firstName} {member.lastName}
-            </option>
-          ))}
-        </select>
-
-        <Button type="submit">Find Recommendations</Button>
-      </form>
-
-      {/* Display information about the selected faculty */}
-      {selectedFaculty && selectedDepartment && (
-        <div className="mb-6 rounded-lg border border-gray-200 p-5">
-          <h2 className="text-lg font-semibold">
-            Faculty Recommendation Details
-          </h2>
-
-          <p className="mt-3">
-            <strong>Faculty:</strong>{" "}
-            {selectedFaculty.firstName} {selectedFaculty.lastName}
-          </p>
-
-          <p>
-            <strong>Department:</strong> {selectedDepartment.name}
-          </p>
-
-          <p>
-            <strong>Assignment Priority:</strong>{" "}
-            {selectedPriority === null
-              ? "Needs review"
-              : `#${selectedPriority}`}
-          </p>
-        </div>
-      )}
-      
-      {selectedFaculty && (
-        <div className="mb-6 rounded-lg border border-gray-200 p-5">
-          <h2 className="text-lg font-semibold">
-            Department-Matched Office Options
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-600">
-  These offices have available capacity and are located in buildings
-  associated with this department based on historical assignments.
-  Building eligibility is provisional.
-</p>
-
-          
-        {potentialOffices.length === 0 ? (
-          <p className="mt-4">
-            No department-matched offices are currently available.
-            This may mean the department has no building mapping yet,
-            or that its mapped offices have no remaining capacity.
-          </p>
-
-          ) : (
-            <div className="mt-4 space-y-3">
-              {potentialOffices.map((office) => (
-                <div
-                  key={office.id}
-                  className="rounded-lg border p-3"
-                >
-                  <p className="font-semibold">
-                    {office.building}-{office.roomNumber}
-                  </p>
-
-                  <p>Type: {office.spaceType}</p>
-                  <p>Window: {office.hasWindow ? "Yes" : "No"}</p>
-                  <p>
-                    Remaining capacity: {office.remainingCapacity}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
+          Open recommendations
+        </ButtonLink>
+      </Card>
 
       {/* Existing assignment form */}
       <FormCard

@@ -30,6 +30,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { PageShell } from "@/components/layout";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 
 type Status = "active" | "code" | "expired" | "none";
 
@@ -172,6 +173,12 @@ export default async function AccountsPage({
         </>
       }
     >
+      {!(await isFacultyPortalEnabled()) && (
+        <p className="mb-8 rounded-lg bg-gold-50 px-4 py-3 text-sm/6 text-gray-800 ring-1 ring-gold-200">
+          The Faculty Portal is turned off, so faculty can&apos;t log in, activate accounts or send reports right now.
+          You can turn it on in <a href="/admin/settings" className="font-medium text-maroon underline">Settings</a>.
+        </p>
+      )}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Active accounts" value={count("active")} hint={`of ${rows.length} faculty`} />
         <StatCard label="Codes issued" value={count("code")} hint="Waiting to be used" />
@@ -259,7 +266,7 @@ export default async function AccountsPage({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/5">
+              <tbody className="divide-y divide-black/5 [&>tr:nth-child(even)]:bg-gray-50/80">
                 {visible.map(({ member, user, code, status, department }) => (
                   <tr
                     key={member.id}

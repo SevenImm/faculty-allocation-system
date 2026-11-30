@@ -162,7 +162,7 @@ export default async function AddFacultyPage() {
             </Field>
           </div>
 
-          <Field label="Other Notes" htmlFor="otherNotes" hint="Optional.">
+          <Field label="Faculty notes" htmlFor="otherNotes" hint="Optional. About the person; office notes (the spreadsheet’s “Other Notes”) belong to the office.">
             <textarea id="otherNotes" name="otherNotes" rows={4} className={inputClass} />
           </Field>
 

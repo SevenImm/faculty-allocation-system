@@ -91,7 +91,7 @@ export default async function EditFacultyPage({
       departmentId: "Department",
       facultyRank: "Rank",
       tenureStatus: "Tenure",
-      otherNotes: "Notes",
+      otherNotes: "Faculty notes",
     });
 
     if (changes.length > 0) {
@@ -166,7 +166,7 @@ export default async function EditFacultyPage({
             </Field>
           </div>
 
-          <Field label="Notes" htmlFor="otherNotes">
+          <Field label="Faculty notes" htmlFor="otherNotes" hint="About the person. These are not the spreadsheet’s “Other Notes” — those are office notes (edit the office).">
             <textarea id="otherNotes" name="otherNotes" defaultValue={member.otherNotes ?? ""} rows={3} className={inputClass} />
           </Field>
 

@@ -20,6 +20,7 @@ import { formatDateTime } from "@/lib/dates";
 import { REQUEST_TYPE_LABELS } from "@/lib/facultyPortal";
 import { Badge, Button, Card, EmptyState, SectionHeading, inputClass } from "@/components/ui";
 import { PageShell } from "@/components/layout";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 
 async function resolveRequest(formData: FormData) {
   "use server";
@@ -80,7 +81,7 @@ export default async function RequestsPage() {
 
   const list = (items: typeof requests) => (
     <Card className="mt-6 overflow-hidden">
-      <ul className="divide-y divide-black/5">
+      <ul className="divide-y divide-black/5 [&>li:nth-child(even)]:bg-gray-50/80">
         {items.map((request) => (
           <li key={request.id} className="flex flex-col gap-4 p-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0 lg:max-w-2xl">
@@ -142,6 +143,12 @@ export default async function RequestsPage() {
       title="Faculty Requests"
       description="Corrections and office problems reported from the Faculty Portal."
     >
+      {!(await isFacultyPortalEnabled()) && (
+        <p className="mb-8 rounded-lg bg-gold-50 px-4 py-3 text-sm/6 text-gray-800 ring-1 ring-gold-200">
+          The Faculty Portal is turned off, so faculty can&apos;t log in, activate accounts or send reports right now.
+          You can turn it on in <a href="/admin/settings" className="font-medium text-maroon underline">Settings</a>.
+        </p>
+      )}
       <SectionHeading
         title="Open"
         description={`${open.length} request${open.length === 1 ? "" : "s"} waiting for review.`}

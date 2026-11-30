@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'db9cefd46be6051c3f71d32c935e70beeb129a21ce17fb384dc5b2e86bddca63'>;
+  StorageHashBase<'a475d67430ece39a029b82864a2c5b6aaeec2a13e555924118121972904a36a4'>;
 export type ExecutionHash =
   ExecutionHashBase<'a76de7e9e15bd12b64c12afaf54337f756884f2794693078935aafddc5ac296e'>;
 export type ProfileHash =
@@ -264,6 +264,18 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly officeId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly AppSetting: {
+      readonly key: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly value: CodecTypes['pg/text@1']['output'];
+    };
+    readonly Building: {
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly notes: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly ChangeLog: {
       readonly action: CodecTypes['pg/text@1']['output'];
       readonly actorEmail: CodecTypes['pg/text@1']['output'] | null;
@@ -326,6 +338,27 @@ export type FieldOutputTypes = {
       readonly roomNumber: CodecTypes['pg/text@1']['output'];
       readonly spaceType: 'OFFICE' | 'CUBICLE';
       readonly status: 'AVAILABLE' | 'RESERVED' | 'UNAVAILABLE';
+    };
+    readonly ProposalItem: {
+      readonly appliedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+      readonly approvedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+      readonly approvedBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly createdBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly department: CodecTypes['pg/text@1']['output'];
+      readonly facultyId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly occupancyStatus: CodecTypes['pg/text@1']['output'];
+      readonly occupantName: CodecTypes['pg/text@1']['output'];
+      readonly officeId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly officeType: CodecTypes['pg/text@1']['output'];
+      readonly otherNotes: CodecTypes['pg/text@1']['output'] | null;
+      readonly previousOccupant: CodecTypes['pg/text@1']['output'];
+      readonly proposedOffice: CodecTypes['pg/text@1']['output'];
+      readonly section: 'NEW_HIRE' | 'PROMOTION_TRANSFER' | 'ONGOING_SEARCH';
+      readonly status: 'PENDING' | 'APPROVED';
+      readonly tenureTrack: CodecTypes['pg/text@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
     };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
@@ -355,6 +388,18 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly officeId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly AppSetting: {
+      readonly key: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly value: CodecTypes['pg/text@1']['input'];
+    };
+    readonly Building: {
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly notes: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly ChangeLog: {
       readonly action: CodecTypes['pg/text@1']['input'];
       readonly actorEmail: CodecTypes['pg/text@1']['input'] | null;
@@ -418,6 +463,27 @@ export type FieldInputTypes = {
       readonly spaceType: 'OFFICE' | 'CUBICLE';
       readonly status: 'AVAILABLE' | 'RESERVED' | 'UNAVAILABLE';
     };
+    readonly ProposalItem: {
+      readonly appliedAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
+      readonly approvedAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
+      readonly approvedBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly createdBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly department: CodecTypes['pg/text@1']['input'];
+      readonly facultyId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly occupancyStatus: CodecTypes['pg/text@1']['input'];
+      readonly occupantName: CodecTypes['pg/text@1']['input'];
+      readonly officeId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly officeType: CodecTypes['pg/text@1']['input'];
+      readonly otherNotes: CodecTypes['pg/text@1']['input'] | null;
+      readonly previousOccupant: CodecTypes['pg/text@1']['input'];
+      readonly proposedOffice: CodecTypes['pg/text@1']['input'];
+      readonly section: 'NEW_HIRE' | 'PROMOTION_TRANSFER' | 'ONGOING_SEARCH';
+      readonly status: 'PENDING' | 'APPROVED';
+      readonly tenureTrack: CodecTypes['pg/text@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
@@ -445,6 +511,18 @@ export type StorageColumnTypes = {
       readonly facultyId: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly officeId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly AppSetting: {
+      readonly key: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly value: CodecTypes['pg/text@1']['output'];
+    };
+    readonly Building: {
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly notes: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly ChangeLog: {
       readonly action: CodecTypes['pg/text@1']['output'];
@@ -509,6 +587,27 @@ export type StorageColumnTypes = {
       readonly spaceType: 'OFFICE' | 'CUBICLE';
       readonly status: 'AVAILABLE' | 'RESERVED' | 'UNAVAILABLE';
     };
+    readonly ProposalItem: {
+      readonly appliedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+      readonly approvedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+      readonly approvedBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+      readonly createdBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly department: CodecTypes['pg/text@1']['output'];
+      readonly facultyId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly occupancyStatus: CodecTypes['pg/text@1']['output'];
+      readonly occupantName: CodecTypes['pg/text@1']['output'];
+      readonly officeId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly officeType: CodecTypes['pg/text@1']['output'];
+      readonly otherNotes: CodecTypes['pg/text@1']['output'] | null;
+      readonly previousOccupant: CodecTypes['pg/text@1']['output'];
+      readonly proposedOffice: CodecTypes['pg/text@1']['output'];
+      readonly section: 'NEW_HIRE' | 'PROMOTION_TRANSFER' | 'ONGOING_SEARCH';
+      readonly status: 'PENDING' | 'APPROVED';
+      readonly tenureTrack: CodecTypes['pg/text@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
@@ -536,6 +635,18 @@ export type StorageColumnInputTypes = {
       readonly facultyId: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly officeId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly AppSetting: {
+      readonly key: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly value: CodecTypes['pg/text@1']['input'];
+    };
+    readonly Building: {
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly notes: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly ChangeLog: {
       readonly action: CodecTypes['pg/text@1']['input'];
@@ -599,6 +710,27 @@ export type StorageColumnInputTypes = {
       readonly roomNumber: CodecTypes['pg/text@1']['input'];
       readonly spaceType: 'OFFICE' | 'CUBICLE';
       readonly status: 'AVAILABLE' | 'RESERVED' | 'UNAVAILABLE';
+    };
+    readonly ProposalItem: {
+      readonly appliedAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
+      readonly approvedAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
+      readonly approvedBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
+      readonly createdBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly department: CodecTypes['pg/text@1']['input'];
+      readonly facultyId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly occupancyStatus: CodecTypes['pg/text@1']['input'];
+      readonly occupantName: CodecTypes['pg/text@1']['input'];
+      readonly officeId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly officeType: CodecTypes['pg/text@1']['input'];
+      readonly otherNotes: CodecTypes['pg/text@1']['input'] | null;
+      readonly previousOccupant: CodecTypes['pg/text@1']['input'];
+      readonly proposedOffice: CodecTypes['pg/text@1']['input'];
+      readonly section: 'NEW_HIRE' | 'PROMOTION_TRANSFER' | 'ONGOING_SEARCH';
+      readonly status: 'PENDING' | 'APPROVED';
+      readonly tenureTrack: CodecTypes['pg/text@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
     };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'];
@@ -632,6 +764,20 @@ export namespace Models {
     faculty: public_Faculty;
     office: public_Office;
     readonly [RelationKeys]?: 'faculty' | 'office';
+  };
+  export type public_AppSetting = {
+    key: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+    value: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_Building = {
+    code: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    name: CodecTypes['pg/text@1']['output'];
+    notes: CodecTypes['pg/text@1']['output'] | null;
+    readonly [RelationKeys]?: never;
   };
   export type public_ChangeLog = {
     action: CodecTypes['pg/text@1']['output'];
@@ -709,6 +855,28 @@ export namespace Models {
     allocations: public_Allocation[];
     readonly [RelationKeys]?: 'allocations';
   };
+  export type public_ProposalItem = {
+    appliedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+    approvedAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
+    approvedBy: CodecTypes['pg/text@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
+    createdBy: CodecTypes['pg/text@1']['output'] | null;
+    department: CodecTypes['pg/text@1']['output'];
+    facultyId: CodecTypes['pg/int4@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    occupancyStatus: CodecTypes['pg/text@1']['output'];
+    occupantName: CodecTypes['pg/text@1']['output'];
+    officeId: CodecTypes['pg/int4@1']['output'] | null;
+    officeType: CodecTypes['pg/text@1']['output'];
+    otherNotes: CodecTypes['pg/text@1']['output'] | null;
+    previousOccupant: CodecTypes['pg/text@1']['output'];
+    proposedOffice: CodecTypes['pg/text@1']['output'];
+    section: 'NEW_HIRE' | 'PROMOTION_TRANSFER' | 'ONGOING_SEARCH';
+    status: 'PENDING' | 'APPROVED';
+    tenureTrack: CodecTypes['pg/text@1']['output'];
+    title: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     createdAt: CodecTypes['pg/timestamp-temporal@1']['output'];
     email: CodecTypes['pg/text@1']['output'];
@@ -727,11 +895,14 @@ export declare const models: {
   public: {
     ActivationCode: Models.public_ActivationCode;
     Allocation: Models.public_Allocation;
+    AppSetting: Models.public_AppSetting;
+    Building: Models.public_Building;
     ChangeLog: Models.public_ChangeLog;
     Department: Models.public_Department;
     Faculty: Models.public_Faculty;
     FacultyRequest: Models.public_FacultyRequest;
     Office: Models.public_Office;
+    ProposalItem: Models.public_ProposalItem;
     User: Models.public_User;
   };
 };
@@ -882,6 +1053,76 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly AppSetting: {
+              columns: {
+                readonly key: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                };
+                readonly value: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['key'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Building: {
+              columns: {
+                readonly code: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly notes: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Building_code_key';
+                  readonly columns: readonly ['code'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly ChangeLog: {
               columns: {
@@ -1221,6 +1462,123 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly ProposalItem: {
+              columns: {
+                readonly appliedAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                };
+                readonly approvedAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                };
+                readonly approvedBy: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                };
+                readonly createdBy: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly department: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly facultyId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly occupancyStatus: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly occupantName: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly officeId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly officeType: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly otherNotes: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly previousOccupant: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly proposedOffice: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly section: {
+                  readonly nativeType: 'ProposalSection';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'ProposalSection' };
+                };
+                readonly status: {
+                  readonly nativeType: 'ProposalStatus';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'ProposalStatus' };
+                };
+                readonly tenureTrack: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -1327,6 +1685,14 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['AVAILABLE', 'RESERVED', 'UNAVAILABLE'];
             };
+            readonly ProposalSection: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['NEW_HIRE', 'PROMOTION_TRANSFER', 'ONGOING_SEARCH'];
+            };
+            readonly ProposalStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'APPROVED'];
+            };
             readonly RequestStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['OPEN', 'RESOLVED'];
@@ -1366,6 +1732,11 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Allocation';
     };
+    readonly AppSetting: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AppSetting';
+    };
+    readonly Building: { readonly namespace: 'public' & NamespaceId; readonly model: 'Building' };
     readonly ChangeLog: { readonly namespace: 'public' & NamespaceId; readonly model: 'ChangeLog' };
     readonly Department: {
       readonly namespace: 'public' & NamespaceId;
@@ -1377,6 +1748,10 @@ type ContractBase = Omit<
       readonly model: 'FacultyRequest';
     };
     readonly Office: { readonly namespace: 'public' & NamespaceId; readonly model: 'Office' };
+    readonly ProposalItem: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProposalItem';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -1506,6 +1881,76 @@ type ContractBase = Omit<
                 readonly facultyId: { readonly column: 'facultyId' };
                 readonly id: { readonly column: 'id' };
                 readonly officeId: { readonly column: 'officeId' };
+              };
+            };
+          };
+          readonly AppSetting: {
+            readonly fields: {
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'AppSetting';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly key: { readonly column: 'key' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
+          readonly Building: {
+            readonly fields: {
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Building';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly code: { readonly column: 'code' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly notes: { readonly column: 'notes' };
               };
             };
           };
@@ -1908,6 +2353,132 @@ type ContractBase = Omit<
                 readonly roomNumber: { readonly column: 'roomNumber' };
                 readonly spaceType: { readonly column: 'spaceType' };
                 readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly ProposalItem: {
+            readonly fields: {
+              readonly appliedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-temporal@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly department: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly facultyId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly occupancyStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly occupantName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly officeId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly officeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly otherNotes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly previousOccupant: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposedOffice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly section: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ProposalSection' };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ProposalStatus' };
+                };
+              };
+              readonly tenureTrack: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ProposalItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appliedAt: { readonly column: 'appliedAt' };
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedBy: { readonly column: 'approvedBy' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdBy: { readonly column: 'createdBy' };
+                readonly department: { readonly column: 'department' };
+                readonly facultyId: { readonly column: 'facultyId' };
+                readonly id: { readonly column: 'id' };
+                readonly occupancyStatus: { readonly column: 'occupancyStatus' };
+                readonly occupantName: { readonly column: 'occupantName' };
+                readonly officeId: { readonly column: 'officeId' };
+                readonly officeType: { readonly column: 'officeType' };
+                readonly otherNotes: { readonly column: 'otherNotes' };
+                readonly previousOccupant: { readonly column: 'previousOccupant' };
+                readonly proposedOffice: { readonly column: 'proposedOffice' };
+                readonly section: { readonly column: 'section' };
+                readonly status: { readonly column: 'status' };
+                readonly tenureTrack: { readonly column: 'tenureTrack' };
+                readonly title: { readonly column: 'title' };
               };
             };
           };
