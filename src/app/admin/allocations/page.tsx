@@ -86,7 +86,7 @@ export default async function AllocationsPage() {
         </div>
       ) : (
         <Card className="mt-6 overflow-hidden">
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-black/5 [&>li:nth-child(even)]:bg-gray-50/80">
             {activeAllocations.map((allocation) => {
               // Match foreign-key IDs to their Faculty and Office records.
               const member = faculty.find(

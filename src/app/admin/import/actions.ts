@@ -26,14 +26,15 @@ async function run(formData: FormData, apply: boolean): Promise<ImportResult> {
 
   try {
     const parsed = await parseSpreadsheet(await file.arrayBuffer());
-    const report = await importSpreadsheet(parsed, { apply });
+    const removeMissing = formData.get("removeMissing") === "on";
+    const report = await importSpreadsheet(parsed, { apply, removeMissing });
 
     if (apply) {
       const { offices, faculty, allocations } = report.toAdd;
       await logChange({
         action: "Imported spreadsheet",
         entity: "Import",
-        details: `${file.name}: added ${offices} offices, ${faculty} faculty, ${allocations} assignments`,
+        details: `${file.name}: added ${offices} offices, ${faculty} faculty, ${allocations} assignments; updated ${report.toUpdate.length} records${report.removed ? `; removed ${report.toRemove.length} faculty not in the file` : ""}`,
       });
     }
 

@@ -51,10 +51,14 @@ export default async function AdminPage({
   const q = (filters.q ?? "").trim().toLowerCase();
 
   // Retrieve the records needed to build the dashboard.
-  const faculty = await db.orm.public.Faculty.all();
-  const offices = await db.orm.public.Office.all();
-  const allocations = await db.orm.public.Allocation.all();
-  const departments = await db.orm.public.Department.all(); // NEW (search): for the department filter
+  // Load everything the dashboard needs at the same time.
+  const [faculty, offices, allocations, departments, proposals] = await Promise.all([
+    db.orm.public.Faculty.all(),
+    db.orm.public.Office.all(),
+    db.orm.public.Allocation.all(),
+    db.orm.public.Department.all(),
+    db.orm.public.ProposalItem.all(),
+  ]);
 
   // Runs on the server when a "Delete Faculty" button is pressed.
   async function deleteFaculty(formData: FormData) {
@@ -83,23 +87,16 @@ export default async function AdminPage({
 
   // NEW (search): attach each faculty member's current office once,
   // so it can be used both for filtering and for display.
-  const rows = faculty.map((member) => {
-    // Find this faculty member's CURRENT allocation.
-    // endedAt === null means the assignment has not ended.
-    const activeAllocation = allocations.find(
-      (allocation) =>
-        allocation.facultyId === member.id &&
-        allocation.endedAt === null
-    );
+  // Lookup tables built once (faster than searching the lists for every row).
+  const officeById = new Map(offices.map((office) => [office.id, office]));
+  const currentOfficeOf = new Map(
+    allocations
+      .filter((allocation) => allocation.endedAt === null) // endedAt === null = still assigned
+      .map((allocation) => [allocation.facultyId, officeById.get(allocation.officeId)])
+  );
 
-    // The Allocation stores an officeId. Use it to find the
-    // corresponding Office record so its location can be displayed.
-    const office = activeAllocation
-      ? offices.find((office) => office.id === activeAllocation.officeId)
-      : undefined;
-
-    return { member, office };
-  });
+  const rows = faculty.map((member) => ({ member, office: currentOfficeOf.get(member.id) }));
+  const withoutOffice = rows.filter(({ office }) => !office).map(({ member }) => member);
 
   // NEW (search): keep only the rows that match every filter that was used.
   const visible = rows.filter(({ member, office }) => {
@@ -144,6 +141,9 @@ export default async function AdminPage({
         <>
           {/* Main administrative actions */}
           <ButtonLink href="/admin/faculty/add">+ Add Faculty</ButtonLink>
+          <ButtonLink href="/admin/documents" variant="secondary">
+            Upload Document (PDF)
+          </ButtonLink>
           <ButtonLink href="/admin/allocations/add" variant="secondary">
             Assign Office
           </ButtonLink>
@@ -157,11 +157,55 @@ export default async function AdminPage({
         <StatCard label="Faculty" value={faculty.length} />
         <StatCard label="Offices" value={offices.length} />
         <StatCard label="Active assignments" value={activeAllocations.length} />
-        <StatCard
-          label="Without an office"
-          value={rows.filter(({ office }) => !office).length}
-        />
+        <a href="/admin?assigned=no#faculty-list" className="rounded-2xl transition hover:-translate-y-0.5">
+          <StatCard label="Without an office" value={withoutOffice.length} hint="Click to list them" />
+        </a>
       </div>
+
+      {/* Who still needs an office */}
+      {withoutOffice.length > 0 && (
+        <Card className="mt-6 p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-base/7 font-medium text-gray-950">
+              Faculty without an office ({withoutOffice.length})
+            </h2>
+            <a href="/admin?assigned=no#faculty-list" className="text-sm/6 font-medium text-maroon hover:underline">
+              Show them in the table
+            </a>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {withoutOffice.map((member) => (
+              <li key={member.id}>
+                <a
+                  href={`/admin/recommendations?facultyId=${member.id}`}
+                  title="Find an office"
+                  className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-sm/6 font-medium text-gray-950 ring-1 ring-amber-500/30 hover:bg-amber-100"
+                >
+                  {member.firstName} {member.lastName}
+                  <span className="text-xs/5 font-normal text-amber-800">Find office →</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {/* Office proposals */}
+      <Card className="mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-base/7 font-medium text-gray-950">Office proposals</h2>
+          <p className="text-sm/6 text-gray-600">
+            {proposals.filter((p) => p.status === "PENDING").length} pending ·{" "}
+            {proposals.filter((p) => p.status === "APPROVED").length} approved
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/admin/proposals">Open proposals</ButtonLink>
+          <a href="/admin/proposals/export" className={outlineButtonClass}>
+            Download proposal spreadsheet
+          </a>
+        </div>
+      </Card>
 
       {/* Data tools */}
       <div className="mt-6 flex flex-wrap gap-3">
@@ -171,7 +215,7 @@ export default async function AdminPage({
 
         {/* A plain <a> (not Link) so the browser downloads the file. */}
         <a href="/admin/export" className={outlineButtonClass}>
-          Export Spreadsheet
+          Export Spreadsheet (offices)
         </a>
 
         <ButtonLink href="/admin/history" variant="outline">
@@ -179,7 +223,7 @@ export default async function AdminPage({
         </ButtonLink>
       </div>
 
-      <div className="mt-16">
+      <div id="faculty-list" className="mt-16 scroll-mt-8">
         <SectionHeading
           title="Faculty Members"
           description={`Showing ${visible.length} of ${faculty.length} faculty members`}
@@ -270,13 +314,13 @@ export default async function AdminPage({
                     <th className="px-6 py-3">Rank</th>
                     <th className="px-6 py-3">Tenure</th>
                     <th className="px-6 py-3">Office</th>
-                    <th className="px-6 py-3">Other Notes</th>
+                    <th className="px-6 py-3" title="Notes about the person. Office notes (the spreadsheet's “Other Notes” column) are on the Offices page.">Faculty notes</th>
                     <th className="px-6 py-3">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/5">
+                <tbody className="divide-y divide-black/5 [&>tr:nth-child(even)]:bg-gray-50/80">
                   {visible.map(({ member, office }) => (
                     <tr key={member.id} className="align-top hover:bg-gray-50/60">
                       <td className="px-6 py-4">

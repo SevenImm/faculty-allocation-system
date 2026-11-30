@@ -11,13 +11,12 @@ import {
 } from "@/components/ui";
 import { PageShell } from "@/components/layout";
 
-const buildings = [
-  "AIC", "ANX", "BLK", "CHS", "CNS", "CWT", "ECHS", "FPA", "H", "KCB", "KLM",
-  "JHBF", "LBV", "PLA", "PLG", "REC", "RLC", "STC", "TNC", "UPD", "UVIL", "WHT", "ZSC",
-];
 import { logChange } from "@/lib/history";
+import { getBuildings } from "@/lib/buildings";
 
-export default function AddOfficePage() {
+export default async function AddOfficePage() {
+  const buildings = await getBuildings();
+
   async function addOffice(formData: FormData) {
     "use server";
     await requireAdmin();
@@ -73,8 +72,9 @@ export default function AddOfficePage() {
                   Select Building
                 </option>
                 {buildings.map((building) => (
-                  <option key={building} value={building}>
-                    {building}
+                  <option key={building.code} value={building.code}>
+                    {building.code}
+                    {building.name !== building.code ? ` — ${building.name}` : ""}
                   </option>
                 ))}
               </select>
@@ -144,7 +144,11 @@ export default function AddOfficePage() {
             </Field>
           </div>
 
-          <Field label="Notes" htmlFor="notes" hint="Optional, e.g. Department Chair office.">
+          <Field
+            label="Office notes"
+            htmlFor="notes"
+            hint="Optional. Saved as the office's notes (the “Other Notes” column of the master spreadsheet), e.g. Department Chair office."
+          >
             <textarea id="notes" name="notes" rows={3} className={inputClass} />
           </Field>
 

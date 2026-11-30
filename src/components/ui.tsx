@@ -59,7 +59,8 @@ export function GradientBackground() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Plus grid (the thin double lines with "+" marks from Radiant)       */
+/* Header/footer rows (the old Radiant "plus grid", now without the    */
+/* thin lines and "+" marks)                                           */
 /* ------------------------------------------------------------------ */
 
 export function PlusGridRow({
@@ -69,25 +70,7 @@ export function PlusGridRow({
   className?: string;
   children: ReactNode;
 }) {
-  return (
-    <div
-      className={cx(
-        className,
-        "group/row relative isolate pt-[calc(--spacing(2)+1px)] last:pb-[calc(--spacing(2)+1px)]"
-      )}
-    >
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2"
-      >
-        <div className="absolute inset-x-0 top-0 border-t border-black/5" />
-        <div className="absolute inset-x-0 top-2 border-t border-black/5" />
-        <div className="absolute inset-x-0 bottom-0 hidden border-b border-black/5 group-last/row:block" />
-        <div className="absolute inset-x-0 bottom-2 hidden border-b border-black/5 group-last/row:block" />
-      </div>
-      {children}
-    </div>
-  );
+  return <div className={cx(className, "relative isolate pt-2 last:pb-2")}>{children}</div>;
 }
 
 export function PlusGridItem({
@@ -97,42 +80,7 @@ export function PlusGridItem({
   className?: string;
   children: ReactNode;
 }) {
-  return (
-    <div className={cx(className, "group/item relative")}>
-      <PlusGridIcon placement="top left" className="hidden group-first/item:block" />
-      <PlusGridIcon placement="top right" />
-      <PlusGridIcon
-        placement="bottom left"
-        className="hidden group-first/item:group-last/row:block"
-      />
-      <PlusGridIcon placement="bottom right" className="hidden group-last/row:block" />
-      {children}
-    </div>
-  );
-}
-
-function PlusGridIcon({
-  className,
-  placement,
-}: {
-  className?: string;
-  placement: `${"top" | "bottom"} ${"right" | "left"}`;
-}) {
-  const [yAxis, xAxis] = placement.split(" ");
-  return (
-    <svg
-      viewBox="0 0 15 15"
-      aria-hidden="true"
-      className={cx(
-        className,
-        "absolute size-[15px] fill-black/10",
-        yAxis === "top" ? "-top-2" : "-bottom-2",
-        xAxis === "left" ? "-left-2" : "-right-2"
-      )}
-    >
-      <path d="M8 0H7V7H0V8H7V15H8V8H15V7H8V0Z" />
-    </svg>
-  );
+  return <div className={cx(className, "relative")}>{children}</div>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -162,7 +110,7 @@ export function Footer() {
         <PlusGridRow className="flex flex-col justify-between gap-2 sm:flex-row">
           <PlusGridItem className="py-3">
             <p className="text-sm/6 text-gray-950">
-              &copy; {new Date().getFullYear()} Faculty Allocation System &middot; Team 1
+              &copy; {new Date().getFullYear()} Faculty Allocation System
             </p>
           </PlusGridItem>
           <PlusGridItem className="py-3">
@@ -333,7 +281,8 @@ export function EmptyState({
 const badgeTones = {
   maroon: "bg-maroon-50 text-maroon ring-maroon/15",
   gold: "bg-gold-100 text-gold-700 ring-gold-600/25",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  green: "bg-emerald-100 text-emerald-800 ring-emerald-600/25",
+  yellow: "bg-amber-100 text-amber-800 ring-amber-500/30",
   gray: "bg-gray-100 text-gray-700 ring-black/10",
 };
 

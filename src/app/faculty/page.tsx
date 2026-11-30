@@ -29,7 +29,8 @@ import { logChange } from "@/lib/history";
 import { findFloorPlan } from "@/lib/floorPlans";
 import { getUpcomingMove } from "@/lib/upcomingMove";
 import { OFFICE_CONTACT } from "@/lib/officeContact";
-import { buildingName } from "@/lib/buildings";
+import { buildingName, getBuildingNames } from "@/lib/buildings";
+import { isFacultyPortalEnabled } from "@/lib/settings";
 import {
   findFacultyForUser,
   MAX_MESSAGE_LENGTH,
@@ -60,6 +61,7 @@ async function submitRequest(formData: FormData) {
   "use server";
 
   const user = await requireUser();
+  if (!(await isFacultyPortalEnabled())) redirect("/faculty");
   const member = await findFacultyForUser(user);
   if (!member) redirect("/faculty");
 
@@ -103,6 +105,26 @@ const ERRORS: Record<string, string> = {
 export default async function FacultyPage({ searchParams }: PageProps<"/faculty">) {
   const user = await requireUser();
   const params = await searchParams;
+
+  // The whole portal can be switched off in Admin -> Settings (off by default).
+  if (!(await isFacultyPortalEnabled())) {
+    return (
+      <PageShell eyebrow="Faculty" title="Faculty Portal" description="This part of the system is not available yet.">
+        <EmptyState
+          title="The Faculty Portal is turned off."
+          description={
+            user.role === "ADMIN"
+              ? "Turn it on in Settings if faculty should be able to log in and see their office."
+              : "Please contact the COAS Dean's Office about your office assignment."
+          }
+          action={
+            user.role === "ADMIN" ? <ButtonLink href="/admin/settings">Open Settings</ButtonLink> : undefined
+          }
+        />
+      </PageShell>
+    );
+  }
+
   const member = await findFacultyForUser(user);
 
   if (!member) {
@@ -143,19 +165,22 @@ export default async function FacultyPage({ searchParams }: PageProps<"/faculty"
 
   // Officemates: other people with an active assignment to the SAME office.
   const officemates = office
-    ? await Promise.all(
-        (await db.orm.public.Allocation.where({ officeId: office.id, endedAt: null }).all())
+    ? await (async () => {
+        const [here, everyone, departmentsList] = await Promise.all([
+          db.orm.public.Allocation.where({ officeId: office.id, endedAt: null }).all(),
+          db.orm.public.Faculty.all(),
+          db.orm.public.Department.all(),
+        ]);
+        return here
           .filter((allocation) => allocation.facultyId !== member.id)
-          .map(async (allocation) => {
-            const mate = await db.orm.public.Faculty.where({ id: allocation.facultyId }).first();
-            const mateDepartment = mate
-              ? await db.orm.public.Department.where({ id: mate.departmentId }).first()
-              : null;
-            return mate
-              ? { id: mate.id, name: `${mate.firstName} ${mate.lastName}`, department: mateDepartment?.name }
-              : null;
-          })
-      ).then((list) => list.filter((mate) => mate !== null))
+          .map((allocation) => everyone.find((f) => f.id === allocation.facultyId))
+          .filter((mate) => mate !== undefined)
+          .map((mate) => ({
+            id: mate.id,
+            name: `${mate.firstName} ${mate.lastName}`,
+            department: departmentsList.find((d) => d.id === mate.departmentId)?.name,
+          }));
+      })()
     : [];
 
   const floorPlan = office ? findFloorPlan(office.building, office.floor) : null;
@@ -178,7 +203,7 @@ export default async function FacultyPage({ searchParams }: PageProps<"/faculty"
     });
   }
 
-  const fullBuildingName = office ? buildingName(office.building) : null;
+  const fullBuildingName = office ? buildingName(office.building, await getBuildingNames()) : null;
   const errorMessage = params.error ? ERRORS[String(params.error)] : undefined;
   const contactLines = [
     OFFICE_CONTACT.email && { label: "Email", value: OFFICE_CONTACT.email },
@@ -501,7 +526,7 @@ export default async function FacultyPage({ searchParams }: PageProps<"/faculty"
                     <th className="px-6 py-3">To</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/5">
+                <tbody className="divide-y divide-black/5 [&>tr:nth-child(even)]:bg-gray-50/80">
                   {history.map((allocation) => {
                     const o = offices.find((x) => x.id === allocation.officeId);
                     return (

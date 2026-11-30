@@ -48,7 +48,7 @@ export default async function HistoryPage() {
                   <th className="px-6 py-3">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/5">
+              <tbody className="divide-y divide-black/5 [&>tr:nth-child(even)]:bg-gray-50/80">
                 {entries.map((entry) => (
                   <tr key={entry.id} className="align-top hover:bg-gray-50/60">
                     <td className="px-6 py-4 font-mono text-xs/6 whitespace-nowrap text-gray-500">

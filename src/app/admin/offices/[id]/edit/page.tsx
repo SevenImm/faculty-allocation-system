@@ -20,6 +20,7 @@ import { db } from "@/prisma/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { logChange, describeChanges } from "@/lib/history";
 import { SPACE_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { getBuildings } from "@/lib/buildings";
 
 export default async function EditOfficePage({
   params,
@@ -31,6 +32,7 @@ export default async function EditOfficePage({
 
   const office = await db.orm.public.Office.where({ id }).first();
   if (!office) notFound();
+  const buildings = await getBuildings();
 
   async function saveOffice(formData: FormData) {
     "use server";
@@ -66,7 +68,7 @@ export default async function EditOfficePage({
       spaceType: "Space type",
       status: "Status",
       capacity: "Capacity",
-      notes: "Notes",
+      notes: "Office notes",
     });
 
     if (changes.length > 0) {
@@ -91,7 +93,16 @@ export default async function EditOfficePage({
         <form action={saveOffice} className="space-y-6">
           <div className="grid gap-6 sm:grid-cols-3">
             <Field label="Building" htmlFor="building">
-              <input id="building" name="building" defaultValue={office.building} required className={inputClass} />
+              <select id="building" name="building" defaultValue={office.building} required className={selectClass}>
+                {!buildings.some((b) => b.code === office.building) && (
+                  <option value={office.building}>{office.building}</option>
+                )}
+                {buildings.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {b.code}
+                  </option>
+                ))}
+              </select>
             </Field>
 
             <Field label="Room number" htmlFor="roomNumber">
@@ -136,7 +147,7 @@ export default async function EditOfficePage({
             <input id="capacity" name="capacity" type="number" min="1" defaultValue={office.capacity} required className={inputClass} />
           </Field>
 
-          <Field label="Notes" htmlFor="notes">
+          <Field label="Office notes" htmlFor="notes" hint="The “Other Notes” column of the master spreadsheet.">
             <textarea id="notes" name="notes" defaultValue={office.notes ?? ""} rows={3} className={inputClass} />
           </Field>
 
