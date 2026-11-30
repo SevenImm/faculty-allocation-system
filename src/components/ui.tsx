@@ -172,7 +172,7 @@ export function SectionHeading({
 /* Buttons                                                             */
 /* ------------------------------------------------------------------ */
 
-const buttonVariants = {
+export const buttonVariants = {
   primary: cx(
     "inline-flex items-center justify-center px-4 py-[calc(--spacing(2)-1px)]",
     "rounded-full border border-transparent bg-maroon shadow-md",
@@ -243,20 +243,31 @@ export function StatCard({
   label,
   value,
   hint,
+  tone,
 }: {
   label: string;
   value: number | string;
   hint?: string;
+  /** Colors the whole card (e.g. yellow = pending, green = approved). */
+  tone?: "yellow" | "green";
 }) {
+  const box =
+    tone === "yellow"
+      ? "bg-amber-100 ring-amber-400/60"
+      : tone === "green"
+        ? "bg-emerald-100 ring-emerald-500/50"
+        : "";
+  const bar =
+    tone === "yellow" ? "bg-amber-400" : tone === "green" ? "bg-emerald-500" : "bg-linear-to-r from-gold to-maroon";
   return (
-    <Card className="relative overflow-hidden p-6">
-      <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gold to-maroon" />
-      <p className="font-mono text-xs/5 font-semibold tracking-widest text-gray-500 uppercase">
+    <div className={cx("relative overflow-hidden rounded-xl p-6 shadow-md ring-1", box || "bg-white ring-black/5")}>
+      <div className={cx("absolute inset-x-0 top-0 h-1", bar)} />
+      <p className="font-mono text-xs/5 font-semibold tracking-widest text-gray-600 uppercase">
         {label}
       </p>
       <p className="mt-3 text-4xl font-medium tracking-tight text-gray-950">{value}</p>
-      {hint && <p className="mt-1 text-sm/6 text-gray-600">{hint}</p>}
-    </Card>
+      {hint && <p className="mt-1 text-sm/6 text-gray-700">{hint}</p>}
+    </div>
   );
 }
 

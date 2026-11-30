@@ -23,6 +23,8 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { formatDate } from "@/lib/dates";
 import { COLUMNS, SECTIONS, SECTION_SHORT, SECTION_TITLES } from "@/lib/proposals";
 import { Badge, Button, ButtonLink, Card, StatCard } from "@/components/ui";
+import { DownloadButton } from "@/components/DownloadButton";
+import { UploadIcon } from "@/components/icons";
 import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import { PageShell } from "@/components/layout";
 import { applyProposal, deleteProposal, unapproveProposal } from "./actions";
@@ -54,18 +56,13 @@ export default async function ProposalsPage({
     <PageShell
       eyebrow="Admin · Proposals"
       title="Office Proposals"
-      description="Every row here is written into the proposal spreadsheet right away, in Ms. Cremar's format. Pending rows are yellow; approved rows are green."
+      description="Every row here is written into the proposal spreadsheet right away, in Ms. Cremar's format."
       actions={
         <>
           <ButtonLink href="/admin/proposals/new">+ Add row</ButtonLink>
-          {/* A plain <a> so the browser downloads the file. */}
-          <a
-            href="/admin/proposals/export"
-            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-[calc(--spacing(2)-1px)] text-base font-medium whitespace-nowrap text-gray-950 shadow-md ring-1 ring-black/10 hover:bg-gray-50"
-          >
-            Download spreadsheet (.xlsx)
-          </a>
-          <ButtonLink href="/admin/proposals/import" variant="secondary">
+          <DownloadButton href="/admin/proposals/export" label="Download spreadsheet" />
+          <ButtonLink href="/admin/proposals/import" variant="outline">
+            <UploadIcon />
             Import spreadsheet
           </ButtonLink>
         </>
@@ -73,8 +70,8 @@ export default async function ProposalsPage({
     >
       <div className="grid gap-6 sm:grid-cols-3">
         <StatCard label="Rows in the spreadsheet" value={items.length} />
-        <StatCard label="Pending" value={pending.length} hint="Yellow rows" />
-        <StatCard label="Approved" value={approved.length} hint="Green rows (yellow in the spreadsheet)" />
+        <StatCard label="Pending" value={pending.length} hint="Waiting for approval" tone="yellow" />
+        <StatCard label="Approved" value={approved.length} hint="Highlighted in yellow in the spreadsheet" tone="green" />
       </div>
 
       {errorRow && (
@@ -154,11 +151,7 @@ export default async function ProposalsPage({
                             <tr
                               key={row.id}
                               id={`row-${row.id}`}
-                              className={`scroll-mt-24 align-top ${
-                                isApproved
-                                  ? index % 2 ? "bg-emerald-100/70" : "bg-emerald-50"
-                                  : index % 2 ? "bg-amber-100/60" : "bg-amber-50/70"
-                              }`}
+                              className={`scroll-mt-24 align-top ${index % 2 ? "bg-gray-50/80" : ""}`}
                             >
                               <td className="px-4 py-3 font-medium text-gray-950">{row.department}</td>
                               <td className="px-4 py-3 text-gray-700">{row.title}</td>

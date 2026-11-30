@@ -198,7 +198,11 @@ export function ProposalForm({
       {/* ---------- The three parts side by side ---------- */}
       <div className="grid gap-6 lg:grid-cols-3">
         <fieldset className="space-y-4 rounded-xl p-5 ring-1 ring-black/10">
-          <legend className="px-2 text-sm/6 font-medium text-gray-950">1 · Proposed occupant</legend>
+          <legend className="sr-only">1 · Proposed occupant</legend>
+          <h3 aria-hidden="true" className="flex items-center gap-2 border-b border-black/5 pb-3 text-sm/6 font-semibold text-gray-950">
+            <span className="flex size-6 items-center justify-center rounded-full bg-maroon text-xs font-semibold text-white">1</span>
+            Proposed occupant
+          </h3>
           <Field
             label="Proposed Occupant"
             htmlFor="occupantName"
@@ -222,7 +226,11 @@ export function ProposalForm({
         </fieldset>
 
         <fieldset className="space-y-4 rounded-xl p-5 ring-1 ring-maroon/30">
-          <legend className="px-2 text-sm/6 font-medium text-maroon">2 · Proposed office</legend>
+          <legend className="sr-only">2 · Proposed office</legend>
+          <h3 aria-hidden="true" className="flex items-center gap-2 border-b border-black/5 pb-3 text-sm/6 font-semibold text-maroon">
+            <span className="flex size-6 items-center justify-center rounded-full bg-maroon text-xs font-semibold text-white">2</span>
+            Proposed office
+          </h3>
           <Field label="Proposed Office" htmlFor="proposedOffice" hint="Type or pick, e.g. AIC 319. Picking fills the type and who is in it now.">
             <input
               id="proposedOffice"
@@ -245,7 +253,11 @@ export function ProposalForm({
         </fieldset>
 
         <fieldset className="space-y-4 rounded-xl p-5 ring-1 ring-black/10">
-          <legend className="px-2 text-sm/6 font-medium text-gray-950">3 · Previous occupant</legend>
+          <legend className="sr-only">3 · Previous occupant</legend>
+          <h3 aria-hidden="true" className="flex items-center gap-2 border-b border-black/5 pb-3 text-sm/6 font-semibold text-gray-950">
+            <span className="flex size-6 items-center justify-center rounded-full bg-maroon text-xs font-semibold text-white">3</span>
+            Previous occupant
+          </h3>
           {text("previousOccupant", "Previous Occupant", "Filled from the office; type to change.")}
           {text("occupancyStatus", "Status", "e.g. Currently Empty.")}
           <Field label="Other Notes" htmlFor="otherNotes" hint="e.g. retires this August 15.">

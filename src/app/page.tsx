@@ -32,10 +32,7 @@ export default async function Home() {
         <Container className="relative">
           <Navbar />
           <div className="pt-16 pb-24 sm:pt-24 sm:pb-32 md:pt-32 md:pb-40">
-            <p className="inline-flex items-center rounded-full bg-maroon/85 px-3 py-0.5 text-sm/6 font-medium text-gold-100">
-              College of Arts &amp; Sciences
-            </p>
-            <h1 className="mt-6 text-6xl/[0.9] font-medium tracking-tight text-balance text-gray-950 sm:text-8xl/[0.85]">
+            <h1 className="text-6xl/[0.9] font-medium tracking-tight text-balance text-gray-950 sm:text-8xl/[0.85]">
               Faculty Allocation System
             </h1>
             <p className="mt-8 max-w-lg text-xl/7 font-medium text-gray-950/75 sm:text-2xl/8">
